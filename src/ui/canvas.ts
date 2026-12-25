@@ -2,6 +2,14 @@ import { config } from "../stateManagement/config";
 import { Creature } from "../creatures/creature";
 import { Vector } from "../geometry/vector";
 
+const dotSpacing = 200;
+
+// The spacing closest to dotSpacing that divides the screen evenly,
+// so that the dots stay evenly spaced where the screen wraps
+function evenSpacing(screenSize: number): number {
+  return screenSize / Math.max(1, Math.round(screenSize / dotSpacing));
+}
+
 export class Canvas {
   private cameraPosition: Vector;
   private canvas: HTMLCanvasElement;
@@ -16,9 +24,6 @@ export class Canvas {
     } else {
       this.ctx = context;
     }
-    this.canvas.height = config.screen.maxY;
-    this.canvas.width = config.screen.maxX;
-
     this.setScreenSize();
   }
 
@@ -31,8 +36,11 @@ export class Canvas {
       config.screen.maxX = window.innerWidth;
       config.screen.maxY = window.innerHeight;
     }
-    this.ctx.canvas.width = config.screen.maxX;
-    this.ctx.canvas.height = config.screen.maxY;
+    // Draw at the screen's full resolution, so that phones look sharp
+    const pixelRatio = window.devicePixelRatio || 1;
+    this.canvas.width = config.screen.maxX * pixelRatio;
+    this.canvas.height = config.screen.maxY * pixelRatio;
+    this.ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
   }
 
   public draw(
@@ -56,8 +64,11 @@ export class Canvas {
     const screenWidth = window.innerWidth;
     const screenHeight = window.innerHeight;
     const { x: cameraX, y: cameraY } = this.cameraPosition;
-    for (let x = 0; x < screenWidth; x += 200) {
-      for (let y = 0; y < screenHeight; y += 200) {
+    const spacingX = evenSpacing(screenWidth);
+    const spacingY = evenSpacing(screenHeight);
+    // Stop half a step early, so that rounding never adds an extra dot
+    for (let x = 0; x < screenWidth - spacingX / 2; x += spacingX) {
+      for (let y = 0; y < screenHeight - spacingY / 2; y += spacingY) {
         const clampX = (x + screenWidth - cameraX) % screenWidth;
         const clampY = (y + screenHeight - cameraY) % screenHeight;
         this.ctx.beginPath();

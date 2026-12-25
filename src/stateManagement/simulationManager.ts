@@ -37,7 +37,8 @@ export class SimulationManager {
     const currentTime = performance.now();
     const elapsed = currentTime - previousTime;
     previousTime = currentTime;
-    lag += elapsed;
+    // Skip time spent in the background, rather than freezing to catch up
+    lag = Math.min(lag + elapsed, 100);
 
     while (lag >= 1000 / this.fpsTarget) {
       this.updateSimulation();

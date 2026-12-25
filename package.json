@@ -8,11 +8,13 @@
   "license": "MIT",
   "version": "1.0.0",
   "main": "src/index.ts",
+  "packageManager": "pnpm@11.10.0",
   "scripts": {
     "build:js": "esbuild src/index.ts --bundle --minify --outfile=dist/index.js",
     "copystaticfiles": "copyfiles -f src/staticFiles/* dist",
-    "build": "npm run build:js && npm run copystaticfiles",
-    "lint": "yarn eslint . --ext .ts",
+    "build": "pnpm run build:js && pnpm run copystaticfiles",
+    "dev": "pnpm run copystaticfiles && esbuild src/index.ts --bundle --outfile=dist/index.js --servedir=dist --serve=8003",
+    "lint": "eslint . --ext .ts",
     "test": "jest"
   },
   "dependencies": {},

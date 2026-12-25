@@ -5,7 +5,34 @@ import { Vector } from "../geometry/vector";
 import { config } from "./config";
 import PlayerFish from "../creatures/playerFish";
 
-const bucketSize = 100;
+const minBucketSize = 100;
+
+// Buckets divide the screen evenly, so that wrapping around an edge
+// never lands on a bucket smaller than minBucketSize
+function bucketCount(screenSize: number): number {
+  return Math.max(1, Math.floor(screenSize / minBucketSize));
+}
+
+function bucketIndex(
+  position: number,
+  screenSize: number,
+  count: number
+): number {
+  return Math.min(Math.floor((position / screenSize) * count), count - 1);
+}
+
+// The buckets within reach of a center bucket, each listed once
+function bucketsInReach(
+  center: number,
+  reach: number,
+  count: number
+): number[] {
+  const length = Math.min(2 * reach + 1, count);
+  return Array.from(
+    { length },
+    (_, i) => (((center - reach + i) % count) + count) % count
+  );
+}
 
 export class CreatureStorage {
   private nextId: number;
@@ -26,15 +53,9 @@ export class CreatureStorage {
   public update(): void {
     this.resetBucketMap();
     this.creatures.forEach((creature) => {
-      const bucketX = Math.min(
-        Math.floor(creature.position.x / bucketSize),
-        this.bucketColumns - 1
-      );
-      const bucketY = Math.min(
-        Math.floor(creature.position.y / bucketSize),
-        this.bucketRows - 1
-      );
-      this.bucketMap[bucketX][bucketY].push(creature);
+      const column = this.columnOf(creature.position);
+      const row = this.rowOf(creature.position);
+      this.bucketMap[column][row].push(creature);
     });
   }
 
@@ -102,20 +123,19 @@ export class CreatureStorage {
   }
 
   public getCreaturesInArea(center: Vector, radius: number): Creature[] {
-    const bucketX = Math.floor(center.x / bucketSize);
-    const bucketY = Math.floor(center.y / bucketSize);
-    const bucketRadius = Math.ceil(radius / bucketSize);
-    const minX =
-      (bucketX - bucketRadius + this.bucketColumns) % this.bucketColumns;
-    const maxX = (bucketX + bucketRadius + 1) % this.bucketColumns;
-    const minY = (bucketY - bucketRadius + this.bucketRows) % this.bucketRows;
-    const maxY = (bucketY + bucketRadius + 1) % this.bucketRows;
+    const reach = Math.ceil(radius / minBucketSize);
+    const columns = bucketsInReach(
+      this.columnOf(center),
+      reach,
+      this.bucketColumns
+    );
+    const rows = bucketsInReach(this.rowOf(center), reach, this.bucketRows);
     let creatures: Creature[] = [];
-    for (let i = minX; i !== maxX; i++, i = i % this.bucketColumns) {
-      for (let j = minY; j !== maxY; j++, j = j % this.bucketRows) {
-        creatures = creatures.concat(this.bucketMap[i][j]);
-      }
-    }
+    columns.forEach((column) => {
+      rows.forEach((row) => {
+        creatures = creatures.concat(this.bucketMap[column][row]);
+      });
+    });
     return creatures;
   }
 
@@ -131,10 +151,18 @@ export class CreatureStorage {
     this.creatures.delete(creatureId);
   }
 
+  private columnOf(position: Vector): number {
+    return bucketIndex(position.x, config.screen.maxX, this.bucketColumns);
+  }
+
+  private rowOf(position: Vector): number {
+    return bucketIndex(position.y, config.screen.maxY, this.bucketRows);
+  }
+
   private resetBucketMap(): void {
     this.bucketMap = [];
-    this.bucketColumns = Math.ceil(config.screen.maxX / bucketSize);
-    this.bucketRows = Math.ceil(config.screen.maxY / bucketSize);
+    this.bucketColumns = bucketCount(config.screen.maxX);
+    this.bucketRows = bucketCount(config.screen.maxY);
     for (let i = 0; i < this.bucketColumns; i++) {
       const bucketRow: Creature[][] = [];
       for (let j = 0; j < this.bucketRows; j++) {

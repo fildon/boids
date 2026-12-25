@@ -1,37 +1,10 @@
-import { config } from "../stateManagement/config";
-
-function toggleSeparation(): void {
-  if (config.boid.repulsionRadius) {
-    config.boid.repulsionRadius = 0;
-  } else {
-    config.boid.repulsionRadius = config.boid.repulsionRadiusDefault;
-  }
+// Pressing the rule buttons should not also steer the fish
+function isOnControls(event: Event): boolean {
+  return (
+    event.target instanceof Element && !!event.target.closest("#controls")
+  );
 }
 
-function toggleAlignment(): void {
-  if (config.boid.alignmentRadius) {
-    config.boid.alignmentRadius = 0;
-  } else {
-    config.boid.alignmentRadius = config.boid.alignmentRadiusDefault;
-  }
-}
-
-function toggleCohesion(): void {
-  if (config.boid.attractionRadius) {
-    config.boid.attractionRadius = 0;
-  } else {
-    config.boid.attractionRadius = config.boid.attractionRadiusDefault;
-  }
-}
-
-function handleKeyUp(event: KeyboardEvent): void {
-  const actionMap = {
-    "1": toggleSeparation,
-    "2": toggleAlignment,
-    "3": toggleCohesion,
-  };
-  actionMap[event.key]?.();
-}
 export class InputHandler {
   private left = false;
   private right = false;
@@ -39,8 +12,6 @@ export class InputHandler {
   private down = false;
 
   constructor() {
-    window.addEventListener("keyup", handleKeyUp);
-
     window.addEventListener("touchcancel", () => {
       this.left = false;
       this.right = false;
@@ -80,6 +51,9 @@ export class InputHandler {
   }
 
   private handleTouchSteering(event: TouchEvent): void {
+    if (isOnControls(event)) {
+      return;
+    }
     let allRight = true;
     let allLeft = true;
     for (let i = 0; i < event.touches.length; i++) {
@@ -92,6 +66,9 @@ export class InputHandler {
   }
 
   private handleMouseSteering(event: MouseEvent): void {
+    if (isOnControls(event)) {
+      return;
+    }
     if (event.clientX < window.innerWidth / 2) {
       this.left = true;
       return;

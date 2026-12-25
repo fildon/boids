@@ -11,23 +11,25 @@ The concept is simple, flocking can be simulated with just three fundamental rul
 - Alignment (travel in the same direction as nearby birds)
 - Cohesion (get close to nearby birds)
 
+Switch each rule on and off with its button, or with the 1, 2 and 3 keys, and watch what it does to the flock.
+
 You can view the currently deployed simulation here:
-[Boids](https://fildon.github.io/boids/)
+[Boids](https://rupertmckay.com/boids/)
 
 ## Local Development
 
 ```shell
-yarn install
-yarn build
+pnpm install
+pnpm dev
 ```
 
-Then open dist/index.html in any browser
+Then open http://localhost:8003
 
 ## Testing
 
 Unit tests and test coverage are provided by Jest
 
 ```shell
-yarn test
-yarn test --coverage
+pnpm test
+pnpm test --coverage
 ```
