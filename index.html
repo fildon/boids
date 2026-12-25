@@ -1,9 +1,11 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <!-- Character encoding -->
     <meta content="text/html;charset=utf-8" http-equiv="Content-Type" />
     <meta content="utf-8" http-equiv="encoding" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
 
     <!-- Page title -->
     <title>Boids</title>
@@ -20,5 +22,22 @@
   </head>
   <body>
     <canvas id="canvas"></canvas>
+    <div id="controls">
+      <div id="rules">
+        <button id="separation" type="button" aria-pressed="true">
+          Separation
+        </button>
+        <button id="alignment" type="button" aria-pressed="true">
+          Alignment
+        </button>
+        <button id="cohesion" type="button" aria-pressed="true">
+          Cohesion
+        </button>
+      </div>
+      <p>
+        You are the black fish. Steer with the arrow keys, or hold the left or
+        right of the screen.
+      </p>
+    </div>
   </body>
 </html>

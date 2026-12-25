@@ -7,4 +7,62 @@ body {
 canvas {
   position: absolute;
   top: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  touch-action: none;
+}
+
+#controls {
+  position: absolute;
+  left: min(1rem, 4vw);
+  right: min(1rem, 4vw);
+  bottom: 1rem;
+  display: grid;
+  gap: 0.5rem;
+  color: #111;
+  font-family: system-ui, sans-serif;
+  line-height: 1.4;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#controls p {
+  margin: 0;
+}
+
+#rules {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: min(0.5rem, 2vw);
+  max-width: 24rem;
+}
+
+button {
+  height: 3rem;
+  padding: 0;
+  font: inherit;
+  /* Scale with the screen, so that all three always fit on one row */
+  font-size: min(1rem, 4vw);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  font-weight: 600;
+  color: #111;
+  background: white;
+  border: 2px solid #111;
+  border-radius: 4px;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
+button[aria-pressed="true"] {
+  color: white;
+  background: #111;
+}
+
+button:focus-visible {
+  outline: 3px solid #2e86ab;
+  outline-offset: 2px;
 }
